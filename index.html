@@ -2,1433 +2,1315 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>For Tassano 🐼</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Will you continue 2027 with me?</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+
   <style>
+    /* =====================================================================
+       Design Tokens & Base Reset
+       ===================================================================== */
+    :root {
+      --bg-deep: #070918;
+      --bg-mid: #14122b;
+      --bg-plum: #201638;
+      --blush: #f7a8c4;
+      --rose: #e87ea1;
+      --champagne: #f4d28b;
+      --ivory: #fff8f2;
+      --muted-ink: rgba(255, 248, 242, 0.74);
+      --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --font-arabic: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
+      margin: 0;
+      padding: 0;
       width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 38%, #220b1f 0%, #120512 48%, #060208 100%);
-      color: #fff5f8;
-      font-family: 'Cormorant Garamond', Georgia, serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 75% 18%, rgba(244, 210, 139, 0.14) 0%, rgba(247, 168, 196, 0.08) 28%, transparent 56%),
+        radial-gradient(ellipse at 25% 80%, rgba(232, 126, 161, 0.11) 0%, transparent 52%),
+        linear-gradient(165deg, var(--bg-deep) 0%, var(--bg-mid) 52%, var(--bg-plum) 100%);
+      color: var(--ivory);
+      font-family: var(--font-serif);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Full-viewport interactive canvas (stars, drifting petals, fireworks) */
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    /* Soft nebula / moonlight ambient glow */
+    .nebula-glow {
+      position: fixed;
+      top: -12vmin;
+      right: -10vmin;
+      width: 50vmin;
+      height: 50vmin;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 238, 216, 0.2) 0%, rgba(247, 168, 196, 0.09) 42%, transparent 72%);
+      pointer-events: none;
+      z-index: 1;
+      filter: blur(10px);
+    }
+
+    /* =====================================================================
+       Corner Inline SVG Lilies (Responsive, Non-blocking)
+       ===================================================================== */
+    .lily-corner {
+      position: fixed;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.9;
+      filter: drop-shadow(0 12px 28px rgba(4, 2, 12, 0.58));
+    }
+
+    .lily-tl {
+      top: -18px;
+      left: -22px;
+      width: clamp(135px, 24vw, 280px);
+      transform-origin: top left;
+      animation: gentleSwayTL 8.5s ease-in-out infinite;
+    }
+
+    .lily-br {
+      bottom: -22px;
+      right: -20px;
+      width: clamp(140px, 25vw, 300px);
+      transform-origin: bottom right;
+      animation: gentleSwayBR 9.2s ease-in-out infinite;
+    }
+
+    @keyframes gentleSwayTL {
+      0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+      50% { transform: rotate(2.2deg) translate3d(3px, 2px, 0); }
+    }
+
+    @keyframes gentleSwayBR {
+      0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+      50% { transform: rotate(-2.2deg) translate3d(-3px, -2px, 0); }
+    }
+
+    /* =====================================================================
+       Top-right Sound Toggle Pill
+       ===================================================================== */
+    .sound-btn {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 210, 139, 0.35);
+      background: rgba(20, 18, 43, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--ivory);
+      font-family: var(--font-arabic);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+      transition: transform 0.2s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .sound-btn:hover {
+      border-color: rgba(247, 168, 196, 0.72);
+      background: rgba(34, 24, 58, 0.78);
+      transform: translateY(-1px);
+    }
+
+    .sound-btn:active {
+      transform: scale(0.96);
+    }
+
+    .sound-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: var(--champagne);
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       Main Centered Content Stage
+       ===================================================================== */
+    .stage {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      padding: max(84px, env(safe-area-inset-top)) 20px max(60px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .hero-card {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 680px;
+      padding: clamp(28px, 5vw, 48px) clamp(18px, 4vw, 38px);
+      border-radius: 30px;
+      background: linear-gradient(180deg, rgba(255, 244, 248, 0.08) 0%, rgba(20, 16, 40, 0.46) 100%);
+      border: 1px solid rgba(247, 168, 196, 0.26);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow:
+        0 24px 70px rgba(4, 2, 14, 0.56),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .eyebrow {
+      font-family: var(--font-arabic);
+      font-size: clamp(0.72rem, 2.2vw, 0.84rem);
+      font-weight: 600;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--champagne);
+      margin-bottom: 14px;
+      text-shadow: 0 0 14px rgba(244, 210, 139, 0.4);
+    }
+
+    .main-title {
+      margin: 0 auto 14px;
+      font-family: var(--font-serif);
+      font-size: clamp(2.15rem, 6.2vw, 3.85rem);
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: 0.01em;
+      background: linear-gradient(135deg, #fffaf6 0%, #ffd9e6 52%, #f4d28b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 8px 34px rgba(247, 168, 196, 0.22);
+    }
+
+    .subtitle {
+      margin: 0 auto 28px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.08rem, 2.8vw, 1.32rem);
+      color: var(--muted-ink);
+      min-height: 1.5em;
+    }
+
+    /* Countdown Timer Grid */
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(62px, 1fr));
+      gap: clamp(8px, 2.4vw, 16px);
+      max-width: 480px;
+      margin: 0 auto 34px;
+    }
+
+    .time-box {
+      padding: clamp(12px, 2.6vw, 18px) 6px;
+      border-radius: 18px;
+      background: rgba(255, 240, 247, 0.07);
+      border: 1px solid rgba(244, 210, 139, 0.26);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow:
+        0 10px 24px rgba(4, 2, 12, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .time-value {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: clamp(1.65rem, 5vw, 2.5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--ivory);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 16px rgba(247, 168, 196, 0.28);
+    }
+
+    .time-label {
+      display: block;
+      margin-top: 6px;
+      font-family: var(--font-arabic);
+      font-size: clamp(0.68rem, 2vw, 0.78rem);
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(244, 210, 139, 0.85);
+    }
+
+    /* Action Buttons */
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      min-height: 56px;
+      position: relative;
+    }
+
+    .btn {
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: var(--font-arabic);
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 14px 30px;
+      min-height: 50px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, background 0.25s ease, border-color 0.25s ease;
+      touch-action: manipulation;
       user-select: none;
       -webkit-user-select: none;
     }
 
-    #scene-container {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100dvh;
-      z-index: 1;
-      touch-action: none;
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    /* ---------------------------------------------------------
-       Opening "Before" Screen
-       --------------------------------------------------------- */
-    #intro-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 32px 24px;
-      text-align: center;
-      background: radial-gradient(circle at 50% 42%, rgba(44, 11, 36, 0.94) 0%, rgba(16, 4, 16, 0.97) 55%, rgba(6, 2, 8, 0.99) 100%);
-      transition: opacity 1.3s ease, transform 1.3s ease, visibility 1.3s ease;
-    }
-
-    #intro-screen.fade-out {
-      opacity: 0;
-      transform: scale(1.04);
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .intro-card {
-      max-width: 380px;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      animation: introFloat 4.2s ease-in-out infinite;
-    }
-
-    @keyframes introFloat {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-
-    .intro-eyebrow {
-      font-size: 0.85rem;
-      letter-spacing: 0.24em;
-      text-transform: uppercase;
-      color: rgba(255, 198, 222, 0.72);
-    }
-
-    .intro-title {
-      font-family: 'Great Vibes', 'Cormorant Garamond', Georgia, serif;
-      font-size: clamp(2.8rem, 11vw, 3.8rem);
-      font-weight: 400;
-      color: #ffd6e7;
-      line-height: 1.15;
-      text-shadow: 0 4px 26px rgba(255, 110, 175, 0.45);
-    }
-
-    .intro-subtitle {
-      font-size: clamp(1.05rem, 4vw, 1.25rem);
-      font-style: italic;
-      color: rgba(255, 228, 239, 0.84);
-      line-height: 1.5;
-      margin-bottom: 14px;
-    }
-
-    #open-btn {
-      position: relative;
-      z-index: 25;
-      appearance: none;
-      border: 1px solid rgba(255, 174, 209, 0.6);
-      background: linear-gradient(135deg, rgba(226, 62, 134, 0.85) 0%, rgba(168, 34, 98, 0.92) 100%);
-      color: #fff6fa;
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 1.18rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      padding: 15px 38px;
-      border-radius: 999px;
-      cursor: pointer;
+    .btn-yes {
+      background: linear-gradient(135deg, #f7a8c4 0%, #e57da0 52%, #f4d28b 100%);
+      color: #1f0e24;
       box-shadow:
-        0 10px 30px rgba(226, 62, 134, 0.38),
-        0 0 22px rgba(255, 150, 198, 0.28),
-        inset 0 1px 1px rgba(255, 255, 255, 0.4);
-      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
-      touch-action: manipulation;
+        0 12px 30px rgba(232, 126, 161, 0.42),
+        0 0 24px rgba(244, 210, 139, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
     }
 
-    #open-btn:hover {
-      transform: translateY(-2px) scale(1.02);
+    .btn-yes:hover {
+      transform: translateY(-2px) scale(1.03);
       box-shadow:
-        0 14px 36px rgba(226, 62, 134, 0.52),
-        0 0 30px rgba(255, 165, 208, 0.42),
-        inset 0 1px 1px rgba(255, 255, 255, 0.5);
+        0 16px 38px rgba(232, 126, 161, 0.56),
+        0 0 32px rgba(244, 210, 139, 0.4);
     }
 
-    #open-btn:active {
-      transform: scale(0.96);
+    .btn-yes:active {
+      transform: scale(0.97);
     }
 
-    /* ---------------------------------------------------------
-       Minimal Translucent Music Toggle (top-right, appears after open)
-       --------------------------------------------------------- */
-    #music-toggle {
-      position: fixed;
-      top: calc(14px + env(safe-area-inset-top, 0px));
-      right: calc(14px + env(safe-area-inset-right, 0px));
-      z-index: 10;
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 190, 218, 0.28);
-      background: rgba(24, 6, 20, 0.42);
+    .btn-no {
+      background: rgba(255, 240, 246, 0.08);
+      color: rgba(255, 248, 242, 0.88);
+      border: 1px solid rgba(255, 248, 242, 0.26);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      color: rgba(255, 218, 234, 0.85);
-      font-size: 1rem;
+      padding: 14px 28px;
+      z-index: 15;
+    }
+
+    .btn-no.dodging {
+      position: fixed;
+      transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1), top 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .sky-hint {
+      margin: 22px 0 0;
+      font-family: var(--font-arabic);
+      font-size: 0.78rem;
+      color: rgba(255, 248, 242, 0.48);
+    }
+
+    /* =====================================================================
+       Celebration Modal
+       ===================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
+      padding: 18px;
+      background: rgba(7, 5, 18, 0.7);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 1.2s ease, transform 0.2s ease, background 0.2s ease;
-      touch-action: manipulation;
+      transition: opacity 0.35s ease;
     }
 
-    #music-toggle.visible {
+    .modal-overlay.open {
       opacity: 1;
       pointer-events: auto;
     }
 
-    #music-toggle.muted {
-      color: rgba(255, 218, 234, 0.35);
-      border-color: rgba(255, 190, 218, 0.14);
-    }
-
-    #music-toggle:active {
-      transform: scale(0.92);
-    }
-
-    /* ---------------------------------------------------------
-       Synced Romantic Lyric Whisper (bottom center)
-       --------------------------------------------------------- */
-    #lyric-whisper {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 6;
-      pointer-events: none;
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      max-height: 88dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: clamp(24px, 5vw, 38px) clamp(20px, 4.5vw, 34px);
+      border-radius: 28px;
+      background: linear-gradient(165deg, rgba(42, 24, 56, 0.94) 0%, rgba(18, 14, 36, 0.96) 100%);
+      border: 1px solid rgba(244, 210, 139, 0.38);
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.65),
+        0 0 42px rgba(247, 168, 196, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
       text-align: center;
-      padding: 32px 24px calc(28px + env(safe-area-inset-bottom, 0px));
-      background: linear-gradient(
-        to top,
-        rgba(6, 2, 8, 0.88) 0%,
-        rgba(10, 3, 13, 0.52) 55%,
-        rgba(10, 3, 13, 0) 100%
-      );
-      font-family: 'Great Vibes', 'Cormorant Garamond', Georgia, serif;
-      font-size: clamp(1.55rem, 6vw, 2.2rem);
-      color: #ffd9ea;
-      text-shadow: 0 2px 18px rgba(255, 125, 182, 0.6), 0 1px 6px rgba(0, 0, 0, 0.95);
-      letter-spacing: 0.04em;
+      transform: translateY(18px) scale(0.96);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(244, 210, 139, 0.32);
+      background: rgba(16, 10, 28, 0.78);
+      color: var(--ivory);
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 5;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(247, 168, 196, 0.22);
+      border-color: var(--blush);
+      transform: scale(1.06);
+    }
+
+    .modal-lily {
+      width: 68px;
+      height: 68px;
+      margin: 6px auto 6px;
+      filter: drop-shadow(0 0 16px rgba(247, 168, 196, 0.38));
+    }
+
+    .modal-subtitle {
+      font-family: var(--font-arabic);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--champagne);
+      margin-bottom: 12px;
+      text-shadow: 0 0 12px rgba(244, 210, 139, 0.35);
+    }
+
+    .soft-divider {
+      width: 68%;
+      height: 1px;
+      margin: 0 auto 20px;
+      background: linear-gradient(90deg, transparent, rgba(244, 210, 139, 0.65), rgba(247, 168, 196, 0.72), rgba(244, 210, 139, 0.65), transparent);
+      box-shadow: 0 0 12px rgba(247, 168, 196, 0.35);
+    }
+
+    /* Zero-layout-shift RTL Typewriter Wrapper (No pointer affordance, no skip hint) */
+    .typewriter-wrap {
+      position: relative;
+      direction: rtl;
+      unicode-bidi: isolate;
+      margin: 0 auto;
+      cursor: default;
+    }
+
+    .darija-message {
+      direction: rtl;
+      unicode-bidi: isolate;
+      font-family: var(--font-arabic);
+      font-size: clamp(1.02rem, 2.9vw, 1.2rem);
+      font-weight: 500;
+      line-height: 1.98;
+      color: var(--ivory);
+      text-align: center;
+      margin: 0;
+      padding: 0 4px;
+      white-space: normal;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      text-shadow: 0 2px 14px rgba(247, 168, 196, 0.14);
+    }
+
+    .darija-ghost {
+      visibility: hidden;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .darija-live {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+    }
+
+    .tw-caret {
+      display: inline-block;
+      width: 2px;
+      height: 1.15em;
+      margin-right: 3px;
+      vertical-align: -0.22em;
+      background: linear-gradient(180deg, var(--champagne), var(--blush));
+      box-shadow: 0 0 8px rgba(244, 210, 139, 0.85);
+      border-radius: 2px;
+      animation: caretBlink 0.78s steps(2, start) infinite;
+      transition: opacity 0.3s ease;
+    }
+
+    .tw-caret.done {
+      opacity: 0;
+      animation: none;
+    }
+
+    @keyframes caretBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.12; }
+    }
+
+    /* Signature Reveal */
+    .signature-block {
+      margin-top: 20px;
       opacity: 0;
       transform: translateY(10px);
-      transition: opacity 1.1s ease, transform 1.1s ease;
+      pointer-events: none;
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    #lyric-whisper.active {
+    .signature-block.revealed {
       opacity: 1;
       transform: translateY(0);
+      pointer-events: auto;
     }
 
-    #hint {
-      position: fixed;
-      top: calc(18px + env(safe-area-inset-top, 0px));
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 4;
+    .signature-text {
+      margin: 0;
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.26rem, 3.6vw, 1.54rem);
+      font-weight: 600;
+      color: var(--champagne);
+      text-shadow: 0 0 18px rgba(244, 210, 139, 0.44);
+      letter-spacing: 0.02em;
+    }
+
+    /* Direct WhatsApp Reply Button */
+    .wa-wrap {
+      margin-top: 20px;
+      opacity: 0;
+      transform: translateY(10px);
       pointer-events: none;
-      font-size: 0.78rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: rgba(255, 210, 228, 0.48);
-      opacity: 0;
-      transition: opacity 1.6s ease;
-      white-space: nowrap;
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    #hint.visible {
+    .wa-wrap.revealed {
       opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
     }
 
-    #hint.hidden {
-      opacity: 0;
+    .btn-wa {
+      background: linear-gradient(135deg, rgba(16, 108, 78, 0.88) 0%, rgba(12, 74, 54, 0.92) 100%);
+      color: #f4fff9;
+      border: 1px solid rgba(110, 231, 183, 0.48);
+      padding: 13px 26px;
+      font-size: 0.98rem;
+      box-shadow:
+        0 10px 26px rgba(4, 20, 14, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
-  </style>
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+
+    .wa-wrap.revealed .btn-wa {
+      animation: waPulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes waPulse {
+      0%, 100% {
+        box-shadow: 0 10px 26px rgba(4, 20, 14, 0.5), 0 0 0 0 rgba(52, 211, 153, 0.32);
+      }
+      50% {
+        box-shadow: 0 12px 30px rgba(4, 20, 14, 0.54), 0 0 0 8px rgba(52, 211, 153, 0);
       }
     }
-  </script>
+
+    .btn-wa:hover {
+      border-color: rgba(244, 210, 139, 0.78);
+      transform: translateY(-2px);
+    }
+
+    .btn-wa svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lily-tl, .lily-br, .tw-caret, .wa-wrap.revealed .btn-wa {
+        animation: none !important;
+      }
+      .btn-no.dodging {
+        transition: none;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .countdown {
+        gap: 7px;
+      }
+      .btn {
+        width: auto;
+        padding: 12px 24px;
+      }
+    }
+  </style>
 </head>
 <body>
-  <!-- Opening Before Page -->
-  <div id="intro-screen">
-    <div class="intro-card">
-      <div class="intro-eyebrow">A Gift From Kirito ♡</div>
-      <h1 class="intro-title">For Tassano 🐼</h1>
-      <p class="intro-subtitle">Every single petal holds something I want to tell you…</p>
-      <button id="open-btn" type="button">Open Your Bouquet ✨</button>
+  <!-- Full-viewport Canvas: Stars, Petals, Fireworks -->
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+  <div class="nebula-glow" aria-hidden="true"></div>
+
+  <!-- Top-Left Corner Inline SVG Lily Bouquet -->
+  <svg class="lily-corner lily-tl" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <radialGradient id="petalPinkA" cx="35%" cy="30%" r="75%">
+        <stop offset="0%" stop-color="#fff9fb" />
+        <stop offset="48%" stop-color="#f9c2d6" />
+        <stop offset="100%" stop-color="#d86d96" />
+      </radialGradient>
+      <radialGradient id="petalWhiteA" cx="40%" cy="28%" r="78%">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="65%" stop-color="#fdebf2" />
+        <stop offset="100%" stop-color="#e9b7cc" />
+      </radialGradient>
+      <linearGradient id="leafGradA" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#5d947a" />
+        <stop offset="100%" stop-color="#1f4138" />
+      </linearGradient>
+    </defs>
+    <path d="M-8,85 C42,68 92,98 118,148 C68,140 22,118 -8,85 Z" fill="url(#leafGradA)" opacity="0.92" />
+    <path d="M62,-10 C98,28 116,74 102,126 C64,86 48,38 62,-10 Z" fill="url(#leafGradA)" opacity="0.88" />
+    <path d="M10,12 C48,46 84,82 110,132" stroke="#85bca0" stroke-width="1.6" fill="none" opacity="0.45" />
+    <g transform="translate(88,82) rotate(22)">
+      <path d="M0,0 C-18,-28 -16,-68 0,-86 C16,-68 18,-28 0,0 Z" fill="url(#petalWhiteA)" />
+      <path d="M0,0 C24,-22 62,-26 84,-10 C66,12 30,20 0,0 Z" fill="url(#petalPinkA)" />
+      <path d="M0,0 C-24,-22 -62,-26 -84,-10 C-66,12 -30,20 0,0 Z" fill="url(#petalPinkA)" />
+      <path d="M0,0 C22,18 54,48 56,78 C30,66 8,36 0,0 Z" fill="url(#petalWhiteA)" />
+      <path d="M0,0 C-22,18 -54,48 -56,78 C-30,66 -8,36 0,0 Z" fill="url(#petalWhiteA)" />
+      <path d="M0,0 C-10,24 -12,56 0,74 C12,56 10,24 0,0 Z" fill="url(#petalPinkA)" opacity="0.92" />
+      <g stroke="#c96088" stroke-width="0.9" fill="none" opacity="0.38">
+        <path d="M0,-6 Q0,-40 0,-70" />
+        <path d="M4,-2 Q36,-10 68,-8" />
+        <path d="M-4,-2 Q-36,-10 -68,-8" />
+        <path d="M4,4 Q24,32 42,58" />
+        <path d="M-4,4 Q-24,32 -42,58" />
+      </g>
+      <g stroke="#f4d28b" stroke-width="1.4" fill="none">
+        <path d="M0,0 Q-6,-22 -14,-34" />
+        <path d="M0,0 Q6,-22 14,-32" />
+        <path d="M0,0 Q0,-26 2,-40" />
+      </g>
+      <circle cx="-14" cy="-34" r="3" fill="#e69b57" />
+      <circle cx="14" cy="-32" r="3" fill="#e69b57" />
+      <circle cx="2" cy="-40" r="3" fill="#e69b57" />
+      <circle cx="0" cy="0" r="5" fill="#f6e09a" />
+    </g>
+  </svg>
+
+  <!-- Bottom-Right Corner Inline SVG Lily Bouquet -->
+  <svg class="lily-corner lily-br" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <radialGradient id="petalPinkB" cx="35%" cy="30%" r="75%">
+        <stop offset="0%" stop-color="#fff8fb" />
+        <stop offset="46%" stop-color="#f8b9d1" />
+        <stop offset="100%" stop-color="#cf638f" />
+      </radialGradient>
+      <radialGradient id="petalWhiteB" cx="40%" cy="28%" r="78%">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="68%" stop-color="#fce9f0" />
+        <stop offset="100%" stop-color="#e3abc2" />
+      </radialGradient>
+      <linearGradient id="leafGradB" x1="100%" y1="100%" x2="0%" y2="0%">
+        <stop offset="0%" stop-color="#1e3d35" />
+        <stop offset="100%" stop-color="#5d967b" />
+      </linearGradient>
+    </defs>
+    <path d="M268,176 C214,192 166,162 140,112 C192,120 236,142 268,176 Z" fill="url(#leafGradB)" opacity="0.92" />
+    <path d="M196,268 C160,232 144,186 156,132 C194,174 212,222 196,268 Z" fill="url(#leafGradB)" opacity="0.88" />
+    <g transform="translate(168,172) rotate(-154)">
+      <path d="M0,0 C-18,-28 -16,-68 0,-86 C16,-68 18,-28 0,0 Z" fill="url(#petalPinkB)" />
+      <path d="M0,0 C24,-22 62,-26 84,-10 C66,12 30,20 0,0 Z" fill="url(#petalWhiteB)" />
+      <path d="M0,0 C-24,-22 -62,-26 -84,-10 C-66,12 -30,20 0,0 Z" fill="url(#petalWhiteB)" />
+      <path d="M0,0 C22,18 54,48 56,78 C30,66 8,36 0,0 Z" fill="url(#petalPinkB)" />
+      <path d="M0,0 C-22,18 -54,48 -56,78 C-30,66 -8,36 0,0 Z" fill="url(#petalPinkB)" />
+      <path d="M0,0 C-10,24 -12,56 0,74 C12,56 10,24 0,0 Z" fill="url(#petalWhiteB)" opacity="0.94" />
+      <g stroke="#c65c86" stroke-width="0.9" fill="none" opacity="0.38">
+        <path d="M0,-6 Q0,-40 0,-70" />
+        <path d="M4,-2 Q36,-10 68,-8" />
+        <path d="M-4,-2 Q-36,-10 -68,-8" />
+      </g>
+      <g stroke="#f4d28b" stroke-width="1.4" fill="none">
+        <path d="M0,0 Q-6,-22 -14,-34" />
+        <path d="M0,0 Q6,-22 14,-32" />
+        <path d="M0,0 Q0,-26 2,-40" />
+      </g>
+      <circle cx="-14" cy="-34" r="3" fill="#e69b57" />
+      <circle cx="14" cy="-32" r="3" fill="#e69b57" />
+      <circle cx="2" cy="-40" r="3" fill="#e69b57" />
+      <circle cx="0" cy="0" r="5" fill="#f6e09a" />
+    </g>
+  </svg>
+
+  <!-- Sound Toggle Pill Button -->
+  <button id="sound-toggle" class="sound-btn" type="button" aria-pressed="false" aria-label="Toggle music box chime">
+    <svg id="sound-icon-off" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+    <svg id="sound-icon-on" viewBox="0 0 24 24" style="display:none;" aria-hidden="true">
+      <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+    <span id="sound-label">Sound off</span>
+  </button>
+
+  <!-- Main Landing View -->
+  <main class="stage">
+    <section class="hero-card" aria-label="New Year 2027 invitation">
+      <div id="eyebrow-badge" class="eyebrow">A QUESTION BEFORE MIDNIGHT</div>
+      <h1 class="main-title">Will you continue 2027 with me?</h1>
+      <p id="countdown-subtitle" class="subtitle">Counting down the moments until our next chapter…</p>
+
+      <div class="countdown" role="timer" aria-live="off">
+        <div class="time-box">
+          <span id="cd-days" class="time-value">00</span>
+          <span class="time-label">Days</span>
+        </div>
+        <div class="time-box">
+          <span id="cd-hours" class="time-value">00</span>
+          <span class="time-label">Hours</span>
+        </div>
+        <div class="time-box">
+          <span id="cd-minutes" class="time-value">00</span>
+          <span class="time-label">Minutes</span>
+        </div>
+        <div class="time-box">
+          <span id="cd-seconds" class="time-value">00</span>
+          <span class="time-label">Seconds</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-yes" class="btn btn-yes" type="button">Yes, always 💖</button>
+        <button id="btn-no" class="btn btn-no" type="button">No</button>
+      </div>
+
+      <p class="sky-hint">Tap anywhere in the night sky for fireworks ✨</p>
+    </section>
+  </main>
+
+  <!-- Celebration Modal -->
+  <div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-subtitle" aria-hidden="true">
+    <div id="modal-card" class="modal-card">
+      <button id="modal-close" class="modal-close" type="button" aria-label="Close message">×</button>
+
+      <!-- Inline SVG Pink & White Lily Header Emblem -->
+      <svg class="modal-lily" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <radialGradient id="modalPetal" cx="50%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="55%" stop-color="#f9bdd4" />
+            <stop offset="100%" stop-color="#dc719a" />
+          </radialGradient>
+        </defs>
+        <g transform="translate(50,52)">
+          <path d="M0,0 C-9,-14 -8,-30 0,-40 C8,-30 9,-14 0,0 Z" fill="url(#modalPetal)" />
+          <path d="M0,0 C12,-10 28,-12 38,-4 C29,6 14,10 0,0 Z" fill="url(#modalPetal)" />
+          <path d="M0,0 C-12,-10 -28,-12 -38,-4 C-29,6 -14,10 0,0 Z" fill="url(#modalPetal)" />
+          <path d="M0,0 C10,10 24,24 25,36 C12,30 4,16 0,0 Z" fill="url(#modalPetal)" />
+          <path d="M0,0 C-10,10 -24,24 -25,36 C-12,30 -4,16 0,0 Z" fill="url(#modalPetal)" />
+          <circle cx="0" cy="0" r="4.2" fill="#f4d28b" />
+        </g>
+      </svg>
+
+      <div id="modal-subtitle" class="modal-subtitle">2027 &amp; FOREVER</div>
+      <div class="soft-divider" aria-hidden="true"></div>
+
+      <!-- Grapheme-Safe RTL Typewriter (Zero Layout Shift, Auto-Play Only) -->
+      <div class="typewriter-wrap">
+        <p id="darija-ghost" class="darija-message darija-ghost" dir="rtl" lang="ar" aria-hidden="true">ما عارفش شنو مخبّي لينا العام الجديد، ولكن عارف حاجة وحدة: بغيت نعيش معاكِ الأعوام الجاية كاملة، نكبر معاكِ، نضحك معاكِ، نتجاوزو الصعاب بجوج، ونبقى كل عام نكتشف أنني ما زال كنبغيك أكثر من العام اللي فات. أنتِ ماشي غير أجمل حاجة وقعات ليا هاد العام، أنتِ أجمل حاجة بغيت تبقى ليا طول العمر.» ❤️</p>
+        <p id="darija-live" class="darija-message darija-live" dir="rtl" lang="ar" aria-live="polite"></p>
+      </div>
+
+      <!-- Signature Reveal -->
+      <div id="signature-block" class="signature-block" aria-hidden="true">
+        <p class="signature-text" dir="ltr">Forever yours, Kirito ♡</p>
+      </div>
+
+      <!-- Direct WhatsApp Reply Button -->
+      <div id="wa-wrap" class="wa-wrap" aria-hidden="true">
+        <a id="btn-whatsapp" class="btn btn-wa" href="#" target="_blank" rel="noopener noreferrer" dir="rtl" lang="ar">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .09 5.37.09 11.97c0 2.11.55 4.17 1.6 5.99L0 24l6.21-1.63a11.93 11.93 0 0 0 5.85 1.5h.01c6.6 0 11.97-5.37 11.97-11.97 0-3.2-1.25-6.21-3.52-8.42zM12.06 21.85h-.01a9.88 9.88 0 0 1-5.04-1.38l-.36-.21-3.69.97.98-3.6-.24-.37a9.86 9.86 0 0 1-1.52-5.29c0-5.45 4.44-9.89 9.89-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 7c0 5.45-4.44 9.87-9.89 9.87zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+          </svg>
+          <span>صيفطي ليا جوابك ❤️</span>
+        </a>
+      </div>
     </div>
   </div>
 
-  <div id="scene-container"></div>
-  <div id="hint">Pinch to zoom · Drag to turn</div>
-  <button id="music-toggle" type="button" aria-label="Toggle music" title="Toggle music">♪</button>
-
-  <div id="lyric-whisper" aria-live="polite"></div>
-
-  <!-- Immediate button handler so tapping ALWAYS responds even while 3D initializes -->
   <script>
-    window.__bouquetOpened = false;
-    (function () {
-      var btn = document.getElementById('open-btn');
-      var intro = document.getElementById('intro-screen');
-      var musicToggle = document.getElementById('music-toggle');
+    /* =====================================================================
+       Editable WhatsApp Configuration
+       ===================================================================== */
+    const WHATSAPP_NUMBER = "212766833388";
+    const WA_REPLY_MESSAGE = "Yes, always! Happy 2027 ❤️";
 
-      function triggerOpen(e) {
-        if (e) e.preventDefault();
-        if (window.__bouquetOpened) return;
-        window.__bouquetOpened = true;
-        intro.classList.add('fade-out');
-        musicToggle.classList.add('visible');
-        window.dispatchEvent(new CustomEvent('bouquet:open'));
+    (() => {
+      'use strict';
+
+      /* Exact Moroccan Arabic/Darija message preserved verbatim */
+      const DARIJA_TEXT =
+        'ما عارفش شنو مخبّي لينا العام الجديد، ولكن عارف حاجة وحدة: بغيت نعيش معاكِ الأعوام الجاية كاملة، نكبر معاكِ، نضحك معاكِ، نتجاوزو الصعاب بجوج، ونبقى كل عام نكتشف أنني ما زال كنبغيك أكثر من العام اللي فات. أنتِ ماشي غير أجمل حاجة وقعات ليا هاد العام، أنتِ أجمل حاجة بغيت تبقى ليا طول العمر.» ❤️';
+
+      const prefersReducedMotion =
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* DOM References */
+      const canvas = document.getElementById('sky-canvas');
+      const ctx = canvas.getContext('2d');
+      const soundBtn = document.getElementById('sound-toggle');
+      const soundIconOff = document.getElementById('sound-icon-off');
+      const soundIconOn = document.getElementById('sound-icon-on');
+      const soundLabel = document.getElementById('sound-label');
+
+      const eyebrowBadge = document.getElementById('eyebrow-badge');
+      const cdDays = document.getElementById('cd-days');
+      const cdHours = document.getElementById('cd-hours');
+      const cdMinutes = document.getElementById('cd-minutes');
+      const cdSeconds = document.getElementById('cd-seconds');
+      const countdownSubtitle = document.getElementById('countdown-subtitle');
+
+      const btnYes = document.getElementById('btn-yes');
+      const btnNo = document.getElementById('btn-no');
+
+      const modalOverlay = document.getElementById('modal-overlay');
+      const modalClose = document.getElementById('modal-close');
+      const darijaLive = document.getElementById('darija-live');
+      const signatureBlock = document.getElementById('signature-block');
+      const waWrap = document.getElementById('wa-wrap');
+      const btnWhatsapp = document.getElementById('btn-whatsapp');
+
+      /* Configure direct WhatsApp href */
+      if (btnWhatsapp) {
+        btnWhatsapp.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WA_REPLY_MESSAGE)}`;
       }
 
-      btn.addEventListener('click', triggerOpen);
-      btn.addEventListener('touchend', triggerOpen, { passive: false });
-    })();
-  </script>
+      /* ===================================================================
+         1. Web Audio API Music-Box Chime
+         =================================================================== */
+      let audioCtx = null;
+      let isSoundOn = false;
+      let chimeTimer = null;
+      let noteIdx = 0;
 
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+      const MELODY = [
+        523.25, 659.25, 783.99, 659.25,
+        880.00, 783.99, 659.25, 587.33,
+        523.25, 587.33, 659.25, 783.99,
+        659.25, 587.33, 523.25, 0
+      ];
 
-    // Polyfill for ctx.roundRect on older mobile browsers
-    function drawRoundedRect(ctx, x, y, w, h, r) {
-      if (typeof ctx.roundRect === 'function') {
-        ctx.beginPath();
-        ctx.roundRect(x, y, w, h, r);
-        return;
-      }
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + w - r, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-      ctx.lineTo(x + w, y + h - r);
-      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      ctx.lineTo(x + r, y + h);
-      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-      ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.closePath();
-    }
-
-    // ---------------------------------------------------------
-    // Dreamy Slowed + Reverb Romantic Soundtrack + Soft Vocals
-    // ---------------------------------------------------------
-    class RomanticMusicEngine {
-      constructor() {
-        this.ctx = null;
-        this.masterGain = null;
-        this.reverbNode = null;
-        this.dryBus = null;
-        this.isPlaying = false;
-        this.isMuted = false;
-        this.stepTimer = null;
-        this.barIndex = 0;
-
-        this.bars = [
-          {
-            pad: [174.61, 220.00, 261.63, 329.63],
-            melody: [523.25, 659.25, 587.33, 523.25, 440.00, 523.25],
-            lyric: 'Every little "I love you"…',
-            vocalNotes: [
-              { freq: 349.23, at: 0.45, dur: 1.5 },
-              { freq: 440.00, at: 1.55, dur: 1.4 },
-              { freq: 523.25, at: 2.75, dur: 1.9 }
-            ]
-          },
-          {
-            pad: [220.00, 261.63, 329.63, 392.00],
-            melody: [493.88, 523.25, 659.25, 587.33, 523.25, 440.00],
-            lyric: '…was written just for you, Tassano.',
-            vocalNotes: [
-              { freq: 493.88, at: 0.55, dur: 1.4 },
-              { freq: 440.00, at: 1.80, dur: 1.3 },
-              { freq: 392.00, at: 3.10, dur: 1.8 }
-            ]
-          },
-          {
-            pad: [146.83, 220.00, 261.63, 329.63],
-            melody: [587.33, 659.25, 698.46, 659.25, 587.33, 523.25],
-            lyric: 'I’m sorry T3ssbt 3lik, my heart…',
-            vocalNotes: [
-              { freq: 440.00, at: 0.50, dur: 1.5 },
-              { freq: 523.25, at: 1.75, dur: 1.4 },
-              { freq: 587.33, at: 3.05, dur: 1.8 }
-            ]
-          },
-          {
-            pad: [116.54, 174.61, 220.00, 293.66],
-            melody: [440.00, 523.25, 587.33, 523.25, 440.00, 392.00],
-            lyric: '…stay with me in the quiet glow.',
-            vocalNotes: [
-              { freq: 466.16, at: 0.50, dur: 1.6 },
-              { freq: 440.00, at: 1.95, dur: 1.4 },
-              { freq: 349.23, at: 3.25, dur: 1.8 }
-            ]
-          },
-          {
-            pad: [130.81, 196.00, 261.63, 329.63],
-            melody: [523.25, 587.33, 659.25, 783.99, 659.25, 587.33],
-            lyric: 'I love you, babygirl ✨❤️',
-            vocalNotes: [
-              { freq: 392.00, at: 0.45, dur: 1.4 },
-              { freq: 523.25, at: 1.60, dur: 1.5 },
-              { freq: 659.25, at: 2.95, dur: 2.1 }
-            ]
-          },
-          {
-            pad: [146.83, 220.00, 293.66, 349.23],
-            melody: [698.46, 659.25, 587.33, 523.25, 587.33, 440.00],
-            lyric: 'In every breath, in every bloom…',
-            vocalNotes: [
-              { freq: 587.33, at: 0.55, dur: 1.5 },
-              { freq: 523.25, at: 1.85, dur: 1.4 },
-              { freq: 440.00, at: 3.15, dur: 1.8 }
-            ]
-          },
-          {
-            pad: [116.54, 174.61, 220.00, 293.66],
-            melody: [466.16, 440.00, 392.00, 440.00, 523.25, 587.33],
-            lyric: 'You are my favorite home…',
-            vocalNotes: [
-              { freq: 466.16, at: 0.50, dur: 1.6 },
-              { freq: 392.00, at: 1.90, dur: 1.4 },
-              { freq: 440.00, at: 3.20, dur: 1.8 }
-            ]
-          },
-          {
-            pad: [130.81, 174.61, 196.00, 261.63],
-            melody: [523.25, 440.00, 392.00, 440.00, 523.25, 659.25],
-            lyric: 'Forever yours, Kirito ♡',
-            vocalNotes: [
-              { freq: 392.00, at: 0.45, dur: 1.4 },
-              { freq: 440.00, at: 1.65, dur: 1.5 },
-              { freq: 523.25, at: 2.95, dur: 2.2 }
-            ]
-          }
-        ];
-      }
-
-      createReverbImpulse(ctx, duration = 3.8, decay = 2.5) {
-        const rate = ctx.sampleRate;
-        const length = rate * duration;
-        const impulse = ctx.createBuffer(2, length, rate);
-        for (let ch = 0; ch < 2; ch++) {
-          const data = impulse.getChannelData(ch);
-          let lastOut = 0;
-          for (let i = 0; i < length; i++) {
-            const white = Math.random() * 2 - 1;
-            lastOut = (lastOut + 0.04 * white) / 1.04;
-            data[i] = lastOut * Math.pow(1 - i / length, decay) * 3.2;
-          }
-        }
-        return impulse;
-      }
-
-      init() {
-        if (this.ctx) return;
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        this.ctx = new AudioCtx();
-
-        this.masterGain = this.ctx.createGain();
-        this.masterGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-        this.masterGain.connect(this.ctx.destination);
-
-        this.reverbNode = this.ctx.createConvolver();
-        this.reverbNode.buffer = this.createReverbImpulse(this.ctx, 4.0, 2.4);
-
-        const reverbWet = this.ctx.createGain();
-        reverbWet.gain.value = 0.78;
-        this.reverbNode.connect(reverbWet);
-        reverbWet.connect(this.masterGain);
-
-        this.dryBus = this.ctx.createGain();
-        this.dryBus.gain.value = 0.52;
-        this.dryBus.connect(this.masterGain);
-      }
-
-      playPadChord(freqs, startTime, duration) {
-        freqs.forEach((f, idx) => {
-          const osc1 = this.ctx.createOscillator();
-          const osc2 = this.ctx.createOscillator();
-          osc1.type = 'sine';
-          osc2.type = 'triangle';
-          osc1.frequency.setValueAtTime(f, startTime);
-          osc2.frequency.setValueAtTime(f * 1.003, startTime);
-
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(520 + idx * 80, startTime);
-
-          const gain = this.ctx.createGain();
-          const peak = 0.042 / Math.sqrt(freqs.length);
-          gain.gain.setValueAtTime(0.0001, startTime);
-          gain.gain.linearRampToValueAtTime(peak, startTime + 1.4);
-          gain.gain.setValueAtTime(peak, startTime + duration - 1.5);
-          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.6);
-
-          osc1.connect(filter);
-          osc2.connect(filter);
-          filter.connect(gain);
-          gain.connect(this.reverbNode);
-          gain.connect(this.dryBus);
-
-          osc1.start(startTime);
-          osc2.start(startTime);
-          osc1.stop(startTime + duration + 0.7);
-          osc2.stop(startTime + duration + 0.7);
-        });
-      }
-
-      playFeltPianoNote(freq, startTime, duration = 2.8, velocity = 0.11) {
-        const oscMain = this.ctx.createOscillator();
-        const oscWarm = this.ctx.createOscillator();
-        const oscBell = this.ctx.createOscillator();
-
-        oscMain.type = 'triangle';
-        oscWarm.type = 'sine';
-        oscBell.type = 'sine';
-
-        oscMain.frequency.setValueAtTime(freq, startTime);
-        oscWarm.frequency.setValueAtTime(freq * 0.5, startTime);
-        oscBell.frequency.setValueAtTime(freq * 2.0, startTime);
-
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(1650, startTime);
-        filter.frequency.exponentialRampToValueAtTime(420, startTime + duration);
-
-        const mainGain = this.ctx.createGain();
-        mainGain.gain.setValueAtTime(0.0001, startTime);
-        mainGain.gain.linearRampToValueAtTime(velocity, startTime + 0.045);
-        mainGain.gain.exponentialRampToValueAtTime(velocity * 0.32, startTime + 0.55);
-        mainGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-        const warmGain = this.ctx.createGain();
-        warmGain.gain.value = 0.25;
-
-        const bellGain = this.ctx.createGain();
-        bellGain.gain.setValueAtTime(0.0001, startTime);
-        bellGain.gain.linearRampToValueAtTime(velocity * 0.14, startTime + 0.02);
-        bellGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.85);
-
-        oscMain.connect(filter);
-        oscWarm.connect(warmGain);
-        warmGain.connect(filter);
-        filter.connect(mainGain);
-        mainGain.connect(this.reverbNode);
-        mainGain.connect(this.dryBus);
-
-        oscBell.connect(bellGain);
-        bellGain.connect(this.reverbNode);
-
-        oscMain.start(startTime);
-        oscWarm.start(startTime);
-        oscBell.start(startTime);
-
-        oscMain.stop(startTime + duration + 0.1);
-        oscWarm.stop(startTime + duration + 0.1);
-        oscBell.stop(startTime + 0.95);
-      }
-
-      playSoftVocalNote(freq, startTime, duration = 1.6) {
-        const osc = this.ctx.createOscillator();
-        const vib = this.ctx.createOscillator();
-        const vibGain = this.ctx.createGain();
-
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(freq, startTime);
-
-        vib.type = 'sine';
-        vib.frequency.setValueAtTime(4.8, startTime);
-        vibGain.gain.setValueAtTime(freq * 0.008, startTime);
-        vib.connect(vibGain);
-        vibGain.connect(osc.frequency);
-
-        const formant = this.ctx.createBiquadFilter();
-        formant.type = 'bandpass';
-        formant.frequency.setValueAtTime(680, startTime);
-        formant.Q.setValueAtTime(2.4, startTime);
-
-        const lowCut = this.ctx.createBiquadFilter();
-        lowCut.type = 'lowpass';
-        lowCut.frequency.setValueAtTime(1400, startTime);
-
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(0.0001, startTime);
-        gain.gain.linearRampToValueAtTime(0.032, startTime + 0.35);
-        gain.gain.setValueAtTime(0.026, startTime + duration * 0.65);
-        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.45);
-
-        osc.connect(formant);
-        formant.connect(lowCut);
-        lowCut.connect(gain);
-        gain.connect(this.reverbNode);
-
-        osc.start(startTime);
-        vib.start(startTime);
-        osc.stop(startTime + duration + 0.55);
-        vib.stop(startTime + duration + 0.55);
-      }
-
-      showLyric(text, durationMs = 4600) {
-        const el = document.getElementById('lyric-whisper');
-        if (!el) return;
-        el.classList.remove('active');
-        setTimeout(() => {
-          el.textContent = text;
-          el.classList.add('active');
-        }, 280);
-        clearTimeout(this.lyricHideTimer);
-        this.lyricHideTimer = setTimeout(() => {
-          el.classList.remove('active');
-        }, durationMs);
-      }
-
-      scheduleBar() {
-        if (!this.isPlaying) return;
-        const bar = this.bars[this.barIndex % this.bars.length];
-        const barDuration = 5.4;
-
-        if (this.ctx) {
-          const now = this.ctx.currentTime + 0.08;
-          this.playPadChord(bar.pad, now, barDuration);
-
-          const noteOffsets = [0.0, 0.92, 1.85, 2.75, 3.65, 4.55];
-          bar.melody.forEach((freq, i) => {
-            const jitter = (Math.random() - 0.5) * 0.03;
-            const vel = i === 0 || i === 3 ? 0.105 : 0.075;
-            this.playFeltPianoNote(freq, now + noteOffsets[i] + jitter, 2.9, vel);
-          });
-
-          bar.vocalNotes.forEach((vn) => {
-            this.playSoftVocalNote(vn.freq, now + vn.at, vn.dur);
-          });
-        }
-
-        this.showLyric(bar.lyric, (barDuration - 0.5) * 1000);
-
-        this.barIndex++;
-        this.stepTimer = setTimeout(() => this.scheduleBar(), barDuration * 1000);
-      }
-
-      start() {
+      function ensureAudioCtx() {
         try {
-          this.init();
-          if (this.ctx && this.ctx.state === 'suspended') {
-            this.ctx.resume();
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
           }
-          if (this.isPlaying) return;
-          this.isPlaying = true;
-          this.isMuted = false;
-          if (this.ctx && this.masterGain) {
-            this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
-            this.masterGain.gain.setTargetAtTime(0.88, this.ctx.currentTime, 0.8);
-          }
-          this.scheduleBar();
+          return audioCtx;
         } catch (err) {
-          console.warn('Audio init warning:', err);
+          return null;
         }
       }
 
-      toggleMute() {
-        if (!this.ctx) return false;
-        if (this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
-        this.isMuted = !this.isMuted;
-        const target = this.isMuted ? 0.0001 : 0.88;
-        this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
-        this.masterGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.25);
-        const lyricEl = document.getElementById('lyric-whisper');
-        if (lyricEl) {
-          lyricEl.style.opacity = this.isMuted ? '0' : '';
-        }
-        return this.isMuted;
-      }
-    }
+      function playChimeNote(freq) {
+        if (!freq) return;
+        const ac = ensureAudioCtx();
+        if (!ac) return;
+        try {
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
 
-    const musicEngine = new RomanticMusicEngine();
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.055, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
 
-    // ---------------------------------------------------------
-    // Scene, Camera & Renderer Setup
-    // ---------------------------------------------------------
-    const container = document.getElementById('scene-container');
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x0b030d, 0.028);
-
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
-
-    const camera = new THREE.PerspectiveCamera(
-      42,
-      window.innerWidth / window.innerHeight,
-      0.08,
-      100
-    );
-    camera.position.set(0, 2.0, isMobile ? 10.6 : 9.4);
-
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: 'high-performance'
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    container.appendChild(renderer.domElement);
-
-    const maxAnisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 16);
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.enablePan = false;
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.72;
-    controls.minDistance = 1.45;
-    controls.maxDistance = 15.5;
-    controls.minPolarAngle = 0.25;
-    controls.maxPolarAngle = Math.PI * 0.78;
-    controls.target.set(0, 0.75, 0);
-    controls.update();
-
-    const hintEl = document.getElementById('hint');
-    controls.addEventListener('start', () => hintEl.classList.add('hidden'));
-
-    // ---------------------------------------------------------
-    // Romantic Studio Lighting
-    // ---------------------------------------------------------
-    scene.add(new THREE.AmbientLight(0xffd6e7, 0.95));
-
-    const keyLight = new THREE.DirectionalLight(0xfff1f6, 1.9);
-    keyLight.position.set(4.5, 8.0, 6.0);
-    scene.add(keyLight);
-
-    const rimLight = new THREE.DirectionalLight(0xff84b7, 1.35);
-    rimLight.position.set(-5.0, 4.5, -5.0);
-    scene.add(rimLight);
-
-    const warmFill = new THREE.PointLight(0xffb5d2, 1.4, 18);
-    warmFill.position.set(0, 3.2, 4.2);
-    scene.add(warmFill);
-
-    const bottomGlow = new THREE.PointLight(0xc2498a, 0.9, 14);
-    bottomGlow.position.set(0, -3.5, 2.0);
-    scene.add(bottomGlow);
-
-    // ---------------------------------------------------------
-    // Procedural "I love you" Texture Generator (100% Typographic)
-    // ---------------------------------------------------------
-    function createLoveTextTexture({
-      width = 1024,
-      height = 1024,
-      fontSize = 22,
-      lineHeight = 22,
-      fontWeight = '600',
-      fontFamily = 'Georgia, "Cormorant Garamond", serif',
-      colorStops = [
-        [0.0, '#ffdbe9'],
-        [1.0, '#ffffff']
-      ],
-      direction = 'vertical',
-      letterSpacing = 0,
-      repeatX = 1,
-      repeatY = 1,
-      speckles = false,
-      rotateText = false,
-      phrase = 'I love you',
-      separator = ' · '
-    }) {
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, width, height);
-
-      const grad = direction === 'horizontal'
-        ? ctx.createLinearGradient(0, 0, width, 0)
-        : ctx.createLinearGradient(0, height, 0, 0);
-
-      for (const [stop, col] of colorStops) {
-        grad.addColorStop(stop, col);
-      }
-
-      ctx.fillStyle = grad;
-      ctx.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
-      ctx.textBaseline = 'middle';
-
-      const unit = phrase + separator;
-      const unitW = ctx.measureText(unit).width;
-
-      if (rotateText) {
-        ctx.save();
-        ctx.translate(width / 2, height / 2);
-        ctx.rotate(-Math.PI / 2);
-        ctx.translate(-height / 2, -width / 2);
-      }
-
-      const drawW = rotateText ? height : width;
-      const drawH = rotateText ? width : height;
-
-      let rowIdx = 0;
-      for (let y = lineHeight * 0.5; y < drawH + lineHeight; y += lineHeight) {
-        const offsetX = -((rowIdx * unitW * 0.37) % unitW);
-        let x = offsetX;
-        while (x < drawW + unitW) {
-          ctx.fillText(unit, x, y);
-          x += unitW + letterSpacing;
-        }
-        rowIdx++;
-      }
-
-      if (speckles) {
-        ctx.font = `700 ${Math.max(12, Math.floor(fontSize * 0.65))}px ${fontFamily}`;
-        ctx.fillStyle = 'rgba(186, 26, 94, 0.88)';
-        for (let i = 0; i < 65; i++) {
-          const sx = width * (0.28 + Math.random() * 0.44);
-          const sy = height * (0.58 + Math.random() * 0.36);
-          ctx.fillText('I love you', sx, sy);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 1.5);
+        } catch (err) {
+          /* Ignore autoplay restrictions */
         }
       }
 
-      if (rotateText) ctx.restore();
+      function startMusicBox() {
+        const ac = ensureAudioCtx();
+        if (!ac) return;
+        if (chimeTimer) clearInterval(chimeTimer);
+        isSoundOn = true;
+        soundBtn.setAttribute('aria-pressed', 'true');
+        soundIconOff.style.display = 'none';
+        soundIconOn.style.display = 'block';
+        soundLabel.textContent = 'Sound on';
 
-      const texture = new THREE.CanvasTexture(canvas);
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.wrapS = THREE.RepeatWrapping;
-      texture.wrapT = THREE.RepeatWrapping;
-      texture.repeat.set(repeatX, repeatY);
-      texture.anisotropy = maxAnisotropy;
-      texture.needsUpdate = true;
-      return texture;
-    }
+        playChimeNote(MELODY[noteIdx % MELODY.length]);
+        noteIdx++;
+        chimeTimer = setInterval(() => {
+          if (!isSoundOn) return;
+          playChimeNote(MELODY[noteIdx % MELODY.length]);
+          noteIdx++;
+        }, 680);
+      }
 
-    const petalPinkTex = createLoveTextTexture({
-      width: 1024, height: 1024, fontSize: 21, lineHeight: 20,
-      colorStops: [[0.0, '#d83a7c'], [0.24, '#f074aa'], [0.55, '#ffb8d5'], [0.85, '#fff0f6'], [1.0, '#ffffff']],
-      speckles: true, phrase: 'I love you', separator: ' '
-    });
+      function stopMusicBox() {
+        isSoundOn = false;
+        if (chimeTimer) {
+          clearInterval(chimeTimer);
+          chimeTimer = null;
+        }
+        soundBtn.setAttribute('aria-pressed', 'false');
+        soundIconOff.style.display = 'block';
+        soundIconOn.style.display = 'none';
+        soundLabel.textContent = 'Sound off';
+      }
 
-    const petalBlushTex = createLoveTextTexture({
-      width: 1024, height: 1024, fontSize: 21, lineHeight: 20,
-      colorStops: [[0.0, '#e8689f'], [0.28, '#ffa8cc'], [0.62, '#ffe8f1'], [1.0, '#ffffff']],
-      speckles: true, phrase: 'I love you', separator: ' '
-    });
-
-    const petalWhiteTex = createLoveTextTexture({
-      width: 1024, height: 1024, fontSize: 21, lineHeight: 20,
-      colorStops: [[0.0, '#f3a3c2'], [0.22, '#ffe0ed'], [0.55, '#fff7fa'], [1.0, '#ffffff']],
-      speckles: false, phrase: 'I love you', separator: ' '
-    });
-
-    const stemTex = createLoveTextTexture({
-      width: 1024, height: 1024, fontSize: 24, lineHeight: 22,
-      colorStops: [[0.0, '#1e5b34'], [0.5, '#378f54'], [1.0, '#6bc982']],
-      repeatX: 2, repeatY: 3, phrase: 'I love you', separator: ' '
-    });
-
-    const leafTex = createLoveTextTexture({
-      width: 1024, height: 1024, fontSize: 22, lineHeight: 21,
-      colorStops: [[0.0, '#1b5230'], [0.45, '#2f824b'], [0.85, '#59b574'], [1.0, '#85d99c']],
-      phrase: 'I love you', separator: ' '
-    });
-
-    const stamenTex = createLoveTextTexture({
-      width: 512, height: 512, fontSize: 24, lineHeight: 22,
-      colorStops: [[0.0, '#d8f0b8'], [0.6, '#fff2cf'], [1.0, '#ffd485']],
-      phrase: 'I love you', separator: ' '
-    });
-
-    const pollenTex = createLoveTextTexture({
-      width: 512, height: 512, fontSize: 26, lineHeight: 24, fontWeight: '700',
-      colorStops: [[0.0, '#d97b00'], [0.5, '#ffb72b'], [1.0, '#ffe078']],
-      phrase: 'I love you', separator: ' '
-    });
-
-    const wrapOuterTex = createLoveTextTexture({
-      width: 1024, height: 1024, fontSize: 19, lineHeight: 19,
-      colorStops: [[0.0, '#b85c84'], [0.45, '#e28eb2'], [0.82, '#f9c8dc'], [1.0, '#ffeef5']],
-      repeatX: 2.5, repeatY: 2.2, phrase: 'I love you', separator: ' · '
-    });
-
-    const wrapInnerTex = createLoveTextTexture({
-      width: 1024, height: 1024, fontSize: 20, lineHeight: 20,
-      colorStops: [[0.0, '#d89ab4'], [0.5, '#f5d2e1'], [1.0, '#fff5f9']],
-      repeatX: 2.0, repeatY: 2.0, phrase: 'I love you', separator: ' '
-    });
-
-    const ribbonTex = createLoveTextTexture({
-      width: 1024, height: 512, fontSize: 24, lineHeight: 22, fontWeight: '700',
-      colorStops: [[0.0, '#c8286b'], [0.5, '#f45d9b'], [1.0, '#ff99c2']],
-      repeatX: 2.2, repeatY: 1, phrase: 'I love you', separator: ' ♡ '
-    });
-
-    function makeTextMaterial(tex, extra = {}) {
-      return new THREE.MeshStandardMaterial({
-        map: tex,
-        transparent: true,
-        alphaTest: 0.08,
-        side: THREE.DoubleSide,
-        roughness: extra.roughness ?? 0.55,
-        metalness: extra.metalness ?? 0.05,
-        emissive: new THREE.Color(extra.emissive ?? 0x3a0c22),
-        emissiveIntensity: extra.emissiveIntensity ?? 0.25,
-        opacity: extra.opacity ?? 1.0,
-        depthWrite: extra.depthWrite ?? true
+      soundBtn.addEventListener('click', () => {
+        if (isSoundOn) stopMusicBox();
+        else startMusicBox();
       });
-    }
 
-    const petalMaterials = [
-      makeTextMaterial(petalPinkTex, { emissive: 0x5c1033, emissiveIntensity: 0.34, roughness: 0.45 }),
-      makeTextMaterial(petalBlushTex, { emissive: 0x521430, emissiveIntensity: 0.30, roughness: 0.45 }),
-      makeTextMaterial(petalWhiteTex, { emissive: 0x451a2e, emissiveIntensity: 0.28, roughness: 0.42 })
-    ];
-    const stemMat = makeTextMaterial(stemTex, { emissive: 0x0c2e18, emissiveIntensity: 0.28, roughness: 0.6 });
-    const leafMat = makeTextMaterial(leafTex, { emissive: 0x0f361c, emissiveIntensity: 0.28, roughness: 0.52 });
-    const stamenMat = makeTextMaterial(stamenTex, { emissive: 0x4a3812, emissiveIntensity: 0.35, roughness: 0.4 });
-    const pollenMat = makeTextMaterial(pollenTex, { emissive: 0x7a4200, emissiveIntensity: 0.55, roughness: 0.35 });
-    const wrapOuterMat = makeTextMaterial(wrapOuterTex, { emissive: 0x3b1024, emissiveIntensity: 0.22, roughness: 0.65 });
-    const wrapInnerMat = makeTextMaterial(wrapInnerTex, { emissive: 0x42182b, emissiveIntensity: 0.24, roughness: 0.6 });
-    const ribbonMat = makeTextMaterial(ribbonTex, { emissive: 0x6e1038, emissiveIntensity: 0.38, roughness: 0.35, metalness: 0.12 });
-
-    // ---------------------------------------------------------
-    // Custom 3D Lily Petal & Leaf Geometry
-    // ---------------------------------------------------------
-    function createLilyPetalGeometry(length = 1.62, maxWidth = 0.58, curl = 0.62, isInner = false) {
-      const segU = 18, segV = 28;
-      const positions = [], uvs = [], indices = [];
-
-      for (let iv = 0; iv <= segV; iv++) {
-        const v = iv / segV;
-        const widthProfile =
-          Math.pow(Math.sin(v * Math.PI), 0.72) *
-          (0.45 + 0.55 * Math.sin(Math.pow(v, 0.75) * Math.PI));
-        const halfW = maxWidth * 0.5 * widthProfile * (isInner ? 1.08 : 0.96);
-        const y = length * (v - 0.12 * Math.pow(v, 3));
-        const archZ = curl * Math.pow(v, 1.85) + 0.22 * Math.pow(v, 3.6);
-
-        for (let iu = 0; iu <= segU; iu++) {
-          const u = iu / segU;
-          const s = (u - 0.5) * 2;
-          const x = s * halfW;
-          const cup = (1 - s * s) * 0.13 * Math.sin(v * Math.PI);
-          const midrib = Math.abs(s) < 0.18 ? -0.025 * (1 - Math.abs(s) / 0.18) * Math.sin(v * Math.PI) : 0;
-          const ruffle =
-            Math.pow(Math.abs(s), 1.8) * 0.032 * Math.sin(v * Math.PI * 5.0) * Math.sin(v * Math.PI);
-          positions.push(x, y, archZ - cup + midrib + ruffle);
-          uvs.push(u, v);
-        }
-      }
-
-      for (let iv = 0; iv < segV; iv++) {
-        for (let iu = 0; iu < segU; iu++) {
-          const a = iv * (segU + 1) + iu;
-          const b = a + 1;
-          const c = (iv + 1) * (segU + 1) + iu;
-          const d = c + 1;
-          indices.push(a, b, d, a, d, c);
-        }
-      }
-
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-      geo.setIndex(indices);
-      geo.computeVertexNormals();
-      return geo;
-    }
-
-    const outerPetalGeo = createLilyPetalGeometry(1.62, 0.56, 0.68, false);
-    const innerPetalGeo = createLilyPetalGeometry(1.56, 0.64, 0.52, true);
-
-    function createLeafGeometry(length = 1.75, maxWidth = 0.34, droop = 0.55) {
-      const segU = 10, segV = 22;
-      const positions = [], uvs = [], indices = [];
-
-      for (let iv = 0; iv <= segV; iv++) {
-        const v = iv / segV;
-        const halfW = maxWidth * 0.5 * Math.pow(Math.sin(v * Math.PI), 0.78);
-        const y = length * (v - 0.16 * Math.pow(v, 2.4));
-        const z = droop * Math.pow(v, 1.7);
-
-        for (let iu = 0; iu <= segU; iu++) {
-          const u = iu / segU;
-          const s = (u - 0.5) * 2;
-          const x = s * halfW;
-          const fold = -Math.abs(s) * 0.045 * Math.sin(v * Math.PI);
-          positions.push(x, y, z + fold);
-          uvs.push(u, v);
-        }
-      }
-
-      for (let iv = 0; iv < segV; iv++) {
-        for (let iu = 0; iu < segU; iu++) {
-          const a = iv * (segU + 1) + iu;
-          const b = a + 1;
-          const c = (iv + 1) * (segU + 1) + iu;
-          const d = c + 1;
-          indices.push(a, b, d, a, d, c);
-        }
-      }
-
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-      geo.setIndex(indices);
-      geo.computeVertexNormals();
-      return geo;
-    }
-
-    const leafGeo = createLeafGeometry(1.68, 0.34, 0.52);
-
-    // ---------------------------------------------------------
-    // Build Animated 3D Lily Flowers
-    // ---------------------------------------------------------
-    const animatedFlowers = [];
-
-    function createLilyFlower({ scale = 1.0, matIndex = 0, bloomDelay = 0, openAmount = 1.0 }) {
-      const flowerGroup = new THREE.Group();
-      flowerGroup.scale.setScalar(scale);
-
-      const mat = petalMaterials[matIndex % petalMaterials.length];
+      /* ===================================================================
+         2. Full-Viewport Canvas: Stars, Drifting Petals & Fireworks
+         =================================================================== */
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      const stars = [];
       const petals = [];
+      const fireworks = [];
 
-      for (let i = 0; i < 6; i++) {
-        const isInner = i % 2 === 1;
-        const angle = (i / 6) * Math.PI * 2;
+      const STAR_TINTS = ['255, 248, 242', '244, 210, 139', '224, 232, 255'];
+      const FW_COLORS = ['#f7a8c4', '#f4d28b', '#fff5f8', '#ff8fb8', '#ffd996', '#d8b4fe'];
 
-        const pivot = new THREE.Group();
-        pivot.rotation.y = angle;
-
-        const tiltGroup = new THREE.Group();
-        const mesh = new THREE.Mesh(isInner ? innerPetalGeo : outerPetalGeo, mat);
-        mesh.position.z = isInner ? 0.02 : 0.05;
-        tiltGroup.add(mesh);
-        pivot.add(tiltGroup);
-        flowerGroup.add(pivot);
-
-        const closedAngle = isInner ? 0.14 : 0.2;
-        const targetAngle = (isInner ? 0.62 : 0.86) * openAmount;
-        tiltGroup.rotation.x = closedAngle;
-
-        petals.push({ tiltGroup, closedAngle, targetAngle });
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
-      const stamenGroup = new THREE.Group();
-      for (let i = 0; i < 6; i++) {
-        const ang = (i / 6) * Math.PI * 2 + Math.PI / 6;
-        const curve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(0, 0.05, 0),
-          new THREE.Vector3(Math.cos(ang) * 0.14, 0.52, Math.sin(ang) * 0.14),
-          new THREE.Vector3(Math.cos(ang) * 0.28, 0.98, Math.sin(ang) * 0.28)
-        ]);
-        stamenGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.017, 6, false), stamenMat));
-
-        const anther = new THREE.Mesh(new THREE.CapsuleGeometry(0.038, 0.13, 6, 10), pollenMat);
-        anther.position.set(Math.cos(ang) * 0.29, 1.02, Math.sin(ang) * 0.29);
-        anther.rotation.z = Math.PI * 0.38;
-        anther.rotation.y = -ang;
-        stamenGroup.add(anther);
-      }
-
-      const pistilCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 0.05, 0),
-        new THREE.Vector3(0.02, 0.6, 0.01),
-        new THREE.Vector3(0.04, 1.12, 0.02)
-      ]);
-      stamenGroup.add(new THREE.Mesh(new THREE.TubeGeometry(pistilCurve, 10, 0.022, 6, false), stamenMat));
-
-      const stigma = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 8), pollenMat);
-      stigma.position.set(0.04, 1.15, 0.02);
-      stamenGroup.add(stigma);
-
-      stamenGroup.scale.setScalar(0.01);
-      flowerGroup.add(stamenGroup);
-
-      const calyx = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.34, 10, 1, true), stemMat);
-      calyx.rotation.x = Math.PI;
-      calyx.position.y = -0.14;
-      flowerGroup.add(calyx);
-
-      animatedFlowers.push({ petals, stamenGroup, bloomDelay, flowerGroup });
-      return flowerGroup;
-    }
-
-    // ---------------------------------------------------------
-    // Master Bouquet Assembly
-    // ---------------------------------------------------------
-    const bouquet = new THREE.Group();
-    bouquet.position.y = 0.25;
-    scene.add(bouquet);
-
-    const lilyConfigs = [
-      { pos: [0.0, 2.55, 0.05], rot: [0.14, 0.2, 0.0], scale: 1.05, mat: 0, delay: 0.35, open: 1.05 },
-      { pos: [-0.95, 2.28, 0.55], rot: [0.46, -0.55, 0.36], scale: 0.96, mat: 1, delay: 0.6, open: 1.0 },
-      { pos: [0.98, 2.32, 0.48], rot: [0.42, 0.62, -0.34], scale: 0.98, mat: 2, delay: 0.75, open: 1.0 },
-      { pos: [0.05, 2.38, -0.82], rot: [-0.42, 0.08, 0.05], scale: 0.95, mat: 1, delay: 0.9, open: 0.98 },
-      { pos: [-1.42, 1.72, -0.22], rot: [0.22, -1.2, 0.68], scale: 0.92, mat: 2, delay: 1.05, open: 0.96 },
-      { pos: [1.45, 1.76, -0.18], rot: [0.24, 1.25, -0.66], scale: 0.92, mat: 0, delay: 1.2, open: 0.96 },
-      { pos: [-0.52, 1.82, 1.18], rot: [0.76, -0.32, 0.22], scale: 0.94, mat: 0, delay: 1.35, open: 1.02 },
-      { pos: [0.62, 1.85, 1.12], rot: [0.74, 0.36, -0.22], scale: 0.92, mat: 1, delay: 1.5, open: 1.0 },
-      { pos: [-0.72, 2.75, -0.62], rot: [-0.25, -0.6, 0.35], scale: 0.72, mat: 0, delay: 1.65, open: 0.42 },
-      { pos: [0.76, 2.72, -0.58], rot: [-0.28, 0.65, -0.32], scale: 0.70, mat: 2, delay: 1.75, open: 0.38 }
-    ];
-
-    lilyConfigs.forEach((cfg, idx) => {
-      const flower = createLilyFlower({
-        scale: cfg.scale, matIndex: cfg.mat, bloomDelay: cfg.delay, openAmount: cfg.open
-      });
-      flower.position.set(...cfg.pos);
-      flower.rotation.set(...cfg.rot);
-      bouquet.add(flower);
-
-      const stemCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(...cfg.pos),
-        new THREE.Vector3(cfg.pos[0] * 0.22, 0.35, cfg.pos[2] * 0.22),
-        new THREE.Vector3(cfg.pos[0] * 0.08, -1.15, cfg.pos[2] * 0.08),
-        new THREE.Vector3(-cfg.pos[0] * 0.16, -2.65 - (idx % 3) * 0.12, -cfg.pos[2] * 0.16)
-      ]);
-      bouquet.add(new THREE.Mesh(new THREE.TubeGeometry(stemCurve, 26, 0.055, 8, false), stemMat));
-    });
-
-    for (let i = 0; i < 14; i++) {
-      const angle = (i / 14) * Math.PI * 2 + (i % 2) * 0.15;
-      const radius = 0.65 + (i % 3) * 0.22;
-      const height = 0.75 + (i % 4) * 0.28;
-
-      const leaf = new THREE.Mesh(leafGeo, leafMat);
-      leaf.position.set(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
-      leaf.rotation.y = -angle + Math.PI / 2;
-      leaf.rotation.x = 0.42 + (i % 3) * 0.16;
-      leaf.scale.setScalar(0.82 + (i % 3) * 0.16);
-      bouquet.add(leaf);
-    }
-
-    function createPleatedWrapCone(topR, bottomR, height, radialSegs, pleatCount, pleatAmp) {
-      const geo = new THREE.CylinderGeometry(topR, bottomR, height, radialSegs, 20, true);
-      const pos = geo.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-        const ang = Math.atan2(z, x);
-        const r = Math.hypot(x, z);
-        const hNorm = (y + height / 2) / height;
-
-        const pleat = Math.sin(ang * pleatCount) * pleatAmp * (0.25 + 0.75 * hNorm);
-        const waveY = hNorm > 0.75 ? Math.sin(ang * 5 + 0.6) * 0.24 * Math.pow((hNorm - 0.75) / 0.25, 1.5) : 0;
-        const newR = r + pleat;
-        pos.setXYZ(i, Math.cos(ang) * newR, y + waveY, Math.sin(ang) * newR);
-      }
-      geo.computeVertexNormals();
-      return geo;
-    }
-
-    const upperWrap = new THREE.Mesh(createPleatedWrapCone(1.88, 0.42, 3.15, 72, 12, 0.085), wrapOuterMat);
-    upperWrap.position.y = 0.22;
-    bouquet.add(upperWrap);
-
-    const innerWrap = new THREE.Mesh(createPleatedWrapCone(1.72, 0.36, 3.25, 64, 10, 0.07), wrapInnerMat);
-    innerWrap.position.y = 0.34;
-    innerWrap.rotation.y = 0.35;
-    bouquet.add(innerWrap);
-
-    const lowerSkirt = new THREE.Mesh(createPleatedWrapCone(0.42, 0.92, 1.55, 64, 12, 0.055), wrapOuterMat);
-    lowerSkirt.position.y = -2.02;
-    bouquet.add(lowerSkirt);
-
-    for (let i = -2; i <= 2; i++) {
-      const sheetGeo = new THREE.PlaneGeometry(1.55, 2.35, 14, 18);
-      const pos = sheetGeo.attributes.position;
-      for (let j = 0; j < pos.count; j++) {
-        const x = pos.getX(j);
-        pos.setZ(j, -0.18 * (x * x) + 0.08 * Math.sin(x * 3.5));
-      }
-      sheetGeo.computeVertexNormals();
-
-      const sheet = new THREE.Mesh(sheetGeo, i % 2 === 0 ? wrapOuterMat : wrapInnerMat);
-      const fanAngle = i * 0.38;
-      sheet.position.set(Math.sin(fanAngle) * 1.12, 1.55 - Math.abs(i) * 0.14, -Math.cos(fanAngle) * 0.98 - 0.12);
-      sheet.rotation.y = fanAngle;
-      sheet.rotation.x = -0.26;
-      bouquet.add(sheet);
-    }
-
-    // Ribbon Waistband, Bow & Tails
-    const ribbonGroup = new THREE.Group();
-    ribbonGroup.position.y = -1.24;
-    bouquet.add(ribbonGroup);
-
-    ribbonGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.48, 0.34, 48, 4, true), ribbonMat));
-
-    const knotGeo = new THREE.SphereGeometry(0.18, 16, 12);
-    knotGeo.scale(1.15, 0.95, 0.85);
-    const knot = new THREE.Mesh(knotGeo, ribbonMat);
-    knot.position.set(0, 0, 0.50);
-    ribbonGroup.add(knot);
-
-    function createBowLoop(sign) {
-      const curve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 0, 0.48),
-        new THREE.Vector3(sign * 0.52, 0.34, 0.62),
-        new THREE.Vector3(sign * 0.86, 0.10, 0.52),
-        new THREE.Vector3(sign * 0.62, -0.22, 0.58),
-        new THREE.Vector3(0, -0.02, 0.48)
-      ]);
-      const geo = new THREE.TubeGeometry(curve, 32, 0.11, 10, false);
-      geo.scale(1, 1, 0.45);
-      return new THREE.Mesh(geo, ribbonMat);
-    }
-    ribbonGroup.add(createBowLoop(-1));
-    ribbonGroup.add(createBowLoop(1));
-
-    function createRibbonTail(sign) {
-      const curve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(sign * 0.06, -0.05, 0.50),
-        new THREE.Vector3(sign * 0.28, -0.52, 0.64),
-        new THREE.Vector3(sign * 0.44, -1.08, 0.58),
-        new THREE.Vector3(sign * 0.58, -1.52, 0.72)
-      ]);
-      const geo = new THREE.TubeGeometry(curve, 24, 0.085, 8, false);
-      geo.scale(1, 1, 0.28);
-      return new THREE.Mesh(geo, ribbonMat);
-    }
-    ribbonGroup.add(createRibbonTail(-1));
-    ribbonGroup.add(createRibbonTail(1));
-
-    // Personalized Pink Ribbon Tag: "Tassano 🐼"
-    function createTagTexture() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 768;
-      canvas.height = 384;
-      const ctx = canvas.getContext('2d');
-
-      const r = 34;
-      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, '#ffd4e6');
-      grad.addColorStop(0.5, '#ffb7d5');
-      grad.addColorStop(1, '#f598bf');
-
-      drawRoundedRect(ctx, 14, 14, canvas.width - 28, canvas.height - 28, r);
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      ctx.save();
-      ctx.clip();
-      ctx.font = 'italic 18px Georgia, serif';
-      ctx.fillStyle = 'rgba(180, 40, 100, 0.11)';
-      for (let y = 26; y < canvas.height; y += 26) {
-        for (let x = -30; x < canvas.width + 60; x += 118) {
-          ctx.fillText('I love you', x + ((y / 26) % 2) * 40, y);
+      function initStars() {
+        stars.length = 0;
+        const count = Math.min(140, Math.max(60, Math.floor((width * height) / 10500)));
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.55 + 0.35,
+            baseAlpha: Math.random() * 0.65 + 0.25,
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * 0.018 + 0.006,
+            tint: STAR_TINTS[Math.floor(Math.random() * STAR_TINTS.length)]
+          });
         }
       }
-      ctx.restore();
 
-      drawRoundedRect(ctx, 28, 28, canvas.width - 56, canvas.height - 56, r - 10);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-      ctx.lineWidth = 4;
-      ctx.stroke();
+      function createPetal(fromTop = false) {
+        return {
+          x: Math.random() * width,
+          y: fromTop ? -20 - Math.random() * 60 : Math.random() * height,
+          rx: Math.random() * 5 + 4,
+          ry: Math.random() * 3 + 2.2,
+          vy: Math.random() * 0.55 + 0.28,
+          vx: (Math.random() - 0.5) * 0.45,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.025,
+          sway: Math.random() * Math.PI * 2,
+          alpha: Math.random() * 0.45 + 0.32,
+          color: Math.random() > 0.45 ? 'rgba(249, 194, 214,' : 'rgba(255, 245, 248,'
+        };
+      }
 
-      ctx.beginPath();
-      ctx.arc(64, 68, 12, 0, Math.PI * 2);
-      ctx.fillStyle = '#301020';
-      ctx.fill();
-      ctx.strokeStyle = '#fff0f6';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      ctx.fillStyle = '#5c0f32';
-      ctx.font = '600 84px "Cormorant Garamond", Georgia, serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('Tassano 🐼', canvas.width / 2 + 12, canvas.height / 2 + 6);
-
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = maxAnisotropy;
-      return tex;
-    }
-
-    const tagPivot = new THREE.Group();
-    tagPivot.position.set(0.18, -1.32, 0.62);
-    bouquet.add(tagPivot);
-
-    const stringCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.14, 0.08, -0.08),
-      new THREE.Vector3(0.06, -0.14, 0.06),
-      new THREE.Vector3(0.20, -0.34, 0.10)
-    ]);
-    tagPivot.add(new THREE.Mesh(
-      new THREE.TubeGeometry(stringCurve, 12, 0.011, 6, false),
-      new THREE.MeshStandardMaterial({ color: 0xffc2dc, roughness: 0.4 })
-    ));
-
-    const tagTex = createTagTexture();
-    const tagSideMat = new THREE.MeshStandardMaterial({ color: 0xf7a8c9, roughness: 0.45 });
-    const tagFaceMat = new THREE.MeshStandardMaterial({
-      map: tagTex, roughness: 0.38, metalness: 0.08, emissive: 0x3b0c22, emissiveIntensity: 0.18
-    });
-    const tagMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(1.18, 0.59, 0.025),
-      [tagSideMat, tagSideMat, tagSideMat, tagSideMat, tagFaceMat, tagFaceMat]
-    );
-    tagMesh.position.set(0.46, -0.58, 0.14);
-    tagMesh.rotation.z = -0.16;
-    tagMesh.rotation.y = 0.22;
-    tagPivot.add(tagMesh);
-
-    // ---------------------------------------------------------
-    // Floating Glowing Romantic Particles
-    // ---------------------------------------------------------
-    const particleCount = isMobile ? 160 : 240;
-    const pPositions = new Float32Array(particleCount * 3);
-    const pColors = new Float32Array(particleCount * 3);
-    const pSpeeds = new Float32Array(particleCount);
-    const pPhases = new Float32Array(particleCount);
-
-    const palette = [
-      new THREE.Color(0xffb5d8),
-      new THREE.Color(0xffe4f0),
-      new THREE.Color(0xffd28a),
-      new THREE.Color(0xf77fb5)
-    ];
-
-    for (let i = 0; i < particleCount; i++) {
-      const r = 1.6 + Math.random() * 4.8;
-      const theta = Math.random() * Math.PI * 2;
-      const y = -3.2 + Math.random() * 7.6;
-
-      pPositions[i * 3] = Math.cos(theta) * r;
-      pPositions[i * 3 + 1] = y;
-      pPositions[i * 3 + 2] = Math.sin(theta) * r;
-
-      const c = palette[i % palette.length];
-      pColors[i * 3] = c.r;
-      pColors[i * 3 + 1] = c.g;
-      pColors[i * 3 + 2] = c.b;
-
-      pSpeeds[i] = 0.12 + Math.random() * 0.26;
-      pPhases[i] = Math.random() * Math.PI * 2;
-    }
-
-    const pGeo = new THREE.BufferGeometry();
-    pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
-    pGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
-
-    const glowCanvas = document.createElement('canvas');
-    glowCanvas.width = 64;
-    glowCanvas.height = 64;
-    const gCtx = glowCanvas.getContext('2d');
-    const gGrad = gCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gGrad.addColorStop(0, 'rgba(255,255,255,1)');
-    gGrad.addColorStop(0.3, 'rgba(255,210,235,0.85)');
-    gGrad.addColorStop(0.7, 'rgba(255,140,195,0.2)');
-    gGrad.addColorStop(1, 'rgba(255,140,195,0)');
-    gCtx.fillStyle = gGrad;
-    gCtx.fillRect(0, 0, 64, 64);
-
-    scene.add(new THREE.Points(
-      pGeo,
-      new THREE.PointsMaterial({
-        size: isMobile ? 0.16 : 0.14,
-        map: new THREE.CanvasTexture(glowCanvas),
-        vertexColors: true,
-        transparent: true,
-        opacity: 0.85,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false
-      })
-    ));
-
-    // ---------------------------------------------------------
-    // Intro Button Trigger, Music Start & Animation Loop
-    // ---------------------------------------------------------
-    bouquet.scale.setScalar(0.001);
-    bouquet.visible = false;
-
-    let started = false;
-    let startTime = 0;
-    let hintShown = false;
-    const clock = new THREE.Clock();
-
-    const musicToggle = document.getElementById('music-toggle');
-
-    function startExperience() {
-      if (started) return;
-      started = true;
-      startTime = clock.getElapsedTime();
-      bouquet.visible = true;
-      musicEngine.start();
-    }
-
-    // Listen for the immediate button event, or start right away if already tapped
-    window.addEventListener('bouquet:open', startExperience);
-    if (window.__bouquetOpened) {
-      startExperience();
-    }
-
-    musicToggle.addEventListener('click', () => {
-      const muted = musicEngine.toggleMute();
-      musicToggle.classList.toggle('muted', muted);
-      musicToggle.textContent = muted ? '✕' : '♪';
-    });
-
-    function easeOutCubic(t) {
-      return 1 - Math.pow(1 - t, 3);
-    }
-
-    function animate() {
-      requestAnimationFrame(animate);
-      const now = clock.getElapsedTime();
-
-      const posArr = pGeo.attributes.position.array;
-      for (let i = 0; i < particleCount; i++) {
-        posArr[i * 3 + 1] += pSpeeds[i] * 0.006;
-        posArr[i * 3] += Math.sin(now * 0.7 + pPhases[i]) * 0.0018;
-        if (posArr[i * 3 + 1] > 4.6) {
-          posArr[i * 3 + 1] = -3.2;
+      function initPetals() {
+        petals.length = 0;
+        const count = prefersReducedMotion ? 10 : Math.min(28, Math.max(14, Math.floor(width / 48)));
+        for (let i = 0; i < count; i++) {
+          petals.push(createPetal(false));
         }
       }
-      pGeo.attributes.position.needsUpdate = true;
 
-      if (started) {
-        const t = now - startTime;
+      function launchFirework(x, y) {
+        const particleCount = prefersReducedMotion ? 16 : 36;
+        const color = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+        for (let i = 0; i < particleCount; i++) {
+          const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.2;
+          const speed = Math.random() * 3.2 + 1.4;
+          fireworks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1,
+            decay: Math.random() * 0.014 + 0.012,
+            size: Math.random() * 2.2 + 1.2,
+            color
+          });
+        }
+      }
 
-        const revealProgress = Math.min(t / 2.0, 1);
-        const revealEase = easeOutCubic(revealProgress);
-        bouquet.scale.setScalar(0.01 + 0.99 * revealEase);
-        bouquet.position.y = 0.25 - (1 - revealEase) * 1.15 + Math.sin(t * 0.9) * 0.05;
+      function launchCelebrationBurst() {
+        const bursts = prefersReducedMotion ? 2 : 5;
+        for (let i = 0; i < bursts; i++) {
+          setTimeout(() => {
+            const x = width * (0.2 + Math.random() * 0.6);
+            const y = height * (0.16 + Math.random() * 0.38);
+            launchFirework(x, y);
+          }, i * 240);
+        }
+      }
 
-        for (const item of animatedFlowers) {
-          const localT = Math.max(0, t - item.bloomDelay);
-          const bloomP = easeOutCubic(Math.min(localT / 2.4, 1));
-          for (const p of item.petals) {
-            p.tiltGroup.rotation.x = p.closedAngle + (p.targetAngle - p.closedAngle) * bloomP;
+      function renderSky() {
+        ctx.clearRect(0, 0, width, height);
+
+        /* Twinkling Stars */
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          if (!prefersReducedMotion) s.phase += s.speed;
+          const alpha = Math.max(0.1, s.baseAlpha + Math.sin(s.phase) * 0.28);
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${s.tint}, ${alpha.toFixed(3)})`;
+          ctx.fill();
+        }
+
+        /* Drifting Lily Petals */
+        for (let i = 0; i < petals.length; i++) {
+          const p = petals[i];
+          if (!prefersReducedMotion) {
+            p.sway += 0.015;
+            p.x += p.vx + Math.sin(p.sway) * 0.32;
+            p.y += p.vy;
+            p.rot += p.rotSpeed;
           }
-          const stamenP = easeOutCubic(Math.min(Math.max(0, localT - 0.4) / 1.8, 1));
-          item.stamenGroup.scale.setScalar(0.01 + 0.99 * stamenP);
+          if (p.y > height + 24) {
+            p.y = -20;
+            p.x = Math.random() * width;
+          }
+          if (p.x > width + 24) p.x = -20;
+          if (p.x < -24) p.x = width + 20;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.rx, p.ry, 0, 0, Math.PI * 2);
+          ctx.fillStyle = `${p.color} ${p.alpha.toFixed(3)})`;
+          ctx.shadowColor = 'rgba(247, 168, 196, 0.35)';
+          ctx.shadowBlur = 8;
+          ctx.fill();
+          ctx.restore();
         }
 
-        tagPivot.rotation.z = Math.sin(t * 1.45) * 0.055;
-        tagPivot.rotation.x = Math.cos(t * 1.1) * 0.04;
+        /* Fireworks Particles */
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+          const fw = fireworks[i];
+          fw.x += fw.vx;
+          fw.y += fw.vy;
+          fw.vy += 0.04;
+          fw.vx *= 0.985;
+          fw.life -= fw.decay;
 
-        if (!hintShown && t > 3.2) {
-          hintShown = true;
-          hintEl.classList.add('visible');
-          setTimeout(() => hintEl.classList.add('hidden'), 5500);
+          if (fw.life <= 0) {
+            fireworks.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(fw.x, fw.y, fw.size * fw.life, 0, Math.PI * 2);
+          ctx.fillStyle = fw.color;
+          ctx.globalAlpha = Math.max(0, fw.life);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        requestAnimationFrame(renderSky);
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        launchFirework(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        initStars();
+      });
+
+      /* ===================================================================
+         3. Live Countdown to January 1, 2027 00:00:00
+         =================================================================== */
+      const TARGET_TIME = new Date(2027, 0, 1, 0, 0, 0).getTime();
+      let midnightTriggered = false;
+
+      function pad2(n) {
+        return String(Math.max(0, n)).padStart(2, '0');
+      }
+
+      function updateCountdown() {
+        const diff = TARGET_TIME - Date.now();
+        if (diff <= 0) {
+          cdDays.textContent = '00';
+          cdHours.textContent = '00';
+          cdMinutes.textContent = '00';
+          cdSeconds.textContent = '00';
+          eyebrowBadge.textContent = 'HAPPY NEW YEAR 2027 ❤️';
+          countdownSubtitle.textContent = 'A new chapter together begins now ✨';
+          if (!midnightTriggered) {
+            midnightTriggered = true;
+            launchCelebrationBurst();
+          }
+          return;
+        }
+        const totalSec = Math.floor(diff / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const minutes = Math.floor((totalSec % 3600) / 60);
+        const seconds = totalSec % 60;
+
+        cdDays.textContent = pad2(days);
+        cdHours.textContent = pad2(hours);
+        cdMinutes.textContent = pad2(minutes);
+        cdSeconds.textContent = pad2(seconds);
+      }
+
+      /* ===================================================================
+         4. Playful Dodging "No" Button
+         =================================================================== */
+      function dodgeNoButton(e) {
+        if (e && typeof e.preventDefault === 'function') {
+          e.preventDefault();
+        }
+        const rect = btnNo.getBoundingClientRect();
+        const pad = 18;
+        const maxLeft = Math.max(pad, window.innerWidth - rect.width - pad);
+        const maxTop = Math.max(pad + 56, window.innerHeight - rect.height - pad);
+
+        let nextLeft = pad + Math.random() * (maxLeft - pad);
+        let nextTop = pad + 56 + Math.random() * (maxTop - (pad + 56));
+
+        if (Math.abs(nextLeft - rect.left) < 70) {
+          nextLeft = rect.left > window.innerWidth / 2 ? pad : maxLeft;
+        }
+
+        btnNo.classList.add('dodging');
+        btnNo.style.left = `${Math.round(nextLeft)}px`;
+        btnNo.style.top = `${Math.round(nextTop)}px`;
+      }
+
+      btnNo.addEventListener('mouseenter', dodgeNoButton);
+      btnNo.addEventListener('pointerdown', dodgeNoButton);
+      btnNo.addEventListener('touchstart', dodgeNoButton, { passive: false });
+      btnNo.addEventListener('click', dodgeNoButton);
+
+      /* ===================================================================
+         5. Grapheme-Safe RTL Typewriter (Automatic, No Tap-to-Skip Hint)
+         =================================================================== */
+      function segmentGraphemes(text) {
+        if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+          const segmenter = new Intl.Segmenter('ar', { granularity: 'grapheme' });
+          return Array.from(segmenter.segment(text), (item) => item.segment);
+        }
+        const chars = Array.from(text);
+        const clusters = [];
+        const combiningRe = /[\p{M}\uFE0E\uFE0F\u200D]/u;
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i];
+          if (clusters.length > 0 && combiningRe.test(ch)) {
+            clusters[clusters.length - 1] += ch;
+          } else {
+            clusters.push(ch);
+          }
+        }
+        return clusters;
+      }
+
+      const graphemes = segmentGraphemes(DARIJA_TEXT);
+      let twTimer = null;
+      let revealTimer = null;
+      let twActive = false;
+      let twIndex = 0;
+
+      function clearModalTimers() {
+        if (twTimer) {
+          clearTimeout(twTimer);
+          twTimer = null;
+        }
+        if (revealTimer) {
+          clearTimeout(revealTimer);
+          revealTimer = null;
         }
       }
 
-      controls.update();
-      renderer.render(scene, camera);
-    }
+      function revealSignatureAndWhatsApp() {
+        twActive = false;
+        const caret = darijaLive.querySelector('.tw-caret');
+        if (caret) caret.classList.add('done');
 
-    animate();
+        signatureBlock.classList.add('revealed');
+        signatureBlock.setAttribute('aria-hidden', 'false');
 
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    });
+        revealTimer = setTimeout(() => {
+          waWrap.classList.add('revealed');
+          waWrap.setAttribute('aria-hidden', 'false');
+        }, prefersReducedMotion ? 0 : 280);
+      }
+
+      function startTypewriter() {
+        clearModalTimers();
+        signatureBlock.classList.remove('revealed');
+        signatureBlock.setAttribute('aria-hidden', 'true');
+        waWrap.classList.remove('revealed');
+        waWrap.setAttribute('aria-hidden', 'true');
+
+        if (prefersReducedMotion) {
+          darijaLive.textContent = DARIJA_TEXT;
+          revealSignatureAndWhatsApp();
+          return;
+        }
+
+        twActive = true;
+        twIndex = 0;
+        darijaLive.innerHTML = '<span class="tw-caret" aria-hidden="true"></span>';
+
+        const caretEl = darijaLive.querySelector('.tw-caret');
+        const textNode = document.createTextNode('');
+        darijaLive.insertBefore(textNode, caretEl);
+
+        function tick() {
+          if (!twActive) return;
+          if (twIndex >= graphemes.length) {
+            revealTimer = setTimeout(revealSignatureAndWhatsApp, 220);
+            return;
+          }
+          const g = graphemes[twIndex];
+          textNode.nodeValue += g;
+          twIndex++;
+
+          let delay = 38;
+          if (g === '،' || g === ':' || g === '.' || g === '»') {
+            delay = 180;
+          }
+
+          twTimer = setTimeout(tick, delay);
+        }
+
+        twTimer = setTimeout(tick, 180);
+      }
+
+      /* ===================================================================
+         6. Modal Open / Close & Event Wiring
+         =================================================================== */
+      function openModal() {
+        modalOverlay.classList.add('open');
+        modalOverlay.setAttribute('aria-hidden', 'false');
+
+        launchCelebrationBurst();
+        if (!prefersReducedMotion) {
+          for (let i = 0; i < 14; i++) petals.push(createPetal(true));
+        }
+
+        if (isSoundOn) {
+          playChimeNote(783.99);
+        }
+
+        startTypewriter();
+      }
+
+      function closeModal() {
+        clearModalTimers();
+        twActive = false;
+        modalOverlay.classList.remove('open');
+        modalOverlay.setAttribute('aria-hidden', 'true');
+      }
+
+      btnYes.addEventListener('click', openModal);
+      modalClose.addEventListener('click', closeModal);
+      modalOverlay.addEventListener('click', (e) => {
+        if (e.target === modalOverlay) closeModal();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalOverlay.classList.contains('open')) {
+          closeModal();
+        }
+      });
+
+      /* Initialize */
+      resizeCanvas();
+      initStars();
+      initPetals();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+      renderSky();
+    })();
   </script>
 </body>
 </html>
